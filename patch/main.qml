@@ -17,7 +17,21 @@ Page {
         property int slowWatts: 6
         property int fastWatts: 10
         property int interval: 4000
+        property string iconPath: "/usr/share/patchmanager/patches/sailfish-lockscreen-charging-speed/"
     }
+
+    // Point the runtime BatteryStatusIndicator at the real patch folder, whatever
+    // name the installer used (e.g. manual = charging-speed, pm2 = the repo slug).
+    function setIconPath() {
+        var u = Qt.urlToLocalFile(Qt.resolvedUrl("hare.png"))   // .../<folder>/hare.png
+        var i = u.lastIndexOf("/")
+        var dir = u.substring(0, i + 1)
+        if (dir !== settings.iconPath) {
+            settings.iconPath = dir
+        }
+    }
+
+    Component.onCompleted: setIconPath()
 
     SilicaFlickable {
         anchors.fill: parent

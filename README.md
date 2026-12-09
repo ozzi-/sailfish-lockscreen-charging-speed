@@ -12,13 +12,13 @@ Built against the Jolla Phone 2026 / Sailfish OS 5.2 power-supply layout (`batte
 
 ## Screenshots
 
-| Lockscreen · wattage | Patch details |
+| Homescreen | Settings · Exact Watts |
 |---|---|
-| <img src="screenshots/lockscreen-charging.png" width="260" alt="Lockscreen showing live wattage while charging"> | <img src="screenshots/lockscreen-fast-charging.png" width="260" alt="Patchmanager patch details page"> |
-| Settings · live preview | Icons · turtle / hare |
-| <img src="screenshots/settings-preview.png" width="260" alt="Patchmanager settings page with live preview"> | <img src="screenshots/icons-mode.png" width="260" alt="Icons mode with turtle/hare"> |
+| <img src="screenshots/homescreen.png" width="260" alt="Homescreen showing the live charging indicator"> | <img src="screenshots/settings-exact-watts.png" width="260" alt="Settings page, Exact Watts mode"> |
+| Settings · Status label | Settings · Icons |
+| <img src="screenshots/settings-label.png" width="260" alt="Settings page, Status label mode"> | <img src="screenshots/settings-icons.png" width="260" alt="Settings page, Icons mode"> |
 
-The battery indicator shows e.g. `42% 6.1W` while a charger is connected in Exact-Watts mode, or a turtle/hare in icon mode; it turns accent-coloured above the *fast* threshold. On the Patchmanager detail page you get a live preview plus toggles for the display mode, the fast/slow thresholds and the refresh interval.
+The battery indicator shows live charging on the homescreen; in the settings page you can preview the selected mode — Exact Watts (number), Status label (`Slow` / `Normal` / `Fast`), or turtle/hare Icons.
 
 ## Resource use (low CPU)
 

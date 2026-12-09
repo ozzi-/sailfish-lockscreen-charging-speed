@@ -44,6 +44,7 @@ SilicaItem {
         property int displayMode: 0      // 0 = exact Watts, 1 = turtle/hare icons, 2 = text labels
         property int slowWatts: 6        // values <= slowWatts are "Slow"
         property int fastWatts: 10       // values >= fastWatts are "Fast"; the UI keeps slowWatts < fastWatts
+        property string iconPath: "/usr/share/patchmanager/patches/sailfish-lockscreen-charging-speed/"
         property int interval: 4000
         property string currentPath: "/sys/class/power_supply/battery/current_now"
         property string voltagePath: "/sys/class/power_supply/battery/voltage_now"
@@ -292,9 +293,7 @@ SilicaItem {
         id: speedIcon
 
         visible: chargingConfig.enabled && (chargingConfig.displayMode === 1) && batteryStatusIndicator.isCharging
-        source: chargeSpeedTimer.fast
-                ? "file:///usr/share/patchmanager/patches/charging-speed/hare.png"
-                : "file:///usr/share/patchmanager/patches/charging-speed/turtle.png"
+                source: "file://" + chargingConfig.iconPath + (chargeSpeedTimer.fast ? "hare.png" : "turtle.png")
         anchors {
             left: batteryStatusIndicatorText.right
             leftMargin: Theme.paddingSmall
