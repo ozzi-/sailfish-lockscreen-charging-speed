@@ -12,7 +12,7 @@ Built against the Jolla Phone 2026 / Sailfish OS 5.2 power-supply layout (`batte
 
 | Lockscreen while charging | Patchmanager settings (live preview) | Patch details |
 |---|---|---|
-| ![Lockscreen showing live wattage while charging](screenshots/lockscreen-charging.png) | ![Patchmanager settings page with live preview](screenshots/settings-preview.png) | ![Lockscreen showing wattage above the fast threshold](screenshots/lockscreen-fast-charging.png) |
+| <img src="screenshots/lockscreen-charging.png" width="260" alt="Lockscreen showing live wattage while charging"> | <img src="screenshots/settings-preview.png" width="260" alt="Patchmanager settings page with live preview"> | <img src="screenshots/lockscreen-fast-charging.png" width="260" alt="Lockscreen showing wattage above the fast threshold"> |
 
 The battery indicator shows e.g. `42% 6.1W` while a charger is connected; it turns accent-coloured when the reading is above the *fast* threshold. On the Patchmanager detail page you get a live preview plus toggles for exact-Watt mode, the fast-charge threshold and the refresh interval.
 
