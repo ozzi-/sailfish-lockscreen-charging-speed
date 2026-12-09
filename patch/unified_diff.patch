@@ -1,0 +1,138 @@
+--- a/usr/lib64/qt5/qml/Sailfish/Lipstick/BatteryStatusIndicator.qml
++++ b/usr/lib64/qt5/qml/Sailfish/Lipstick/BatteryStatusIndicator.qml
+@@ -9,6 +9,7 @@
+ import Sailfish.Silica 1.0
+ import org.nemomobile.systemsettings 1.0
+ import Nemo.Mce 1.0
++import Nemo.Configuration 1.0
+ 
+ SilicaItem {
+     id: batteryStatusIndicator
+@@ -35,6 +36,114 @@
+         id: deviceInfo
+     }
+ 
++    ConfigurationGroup {
++        id: chargingConfig
++        path: "/apps/patchmanager/charging-speed"
++        property bool enabled: true
++        property bool showWatts: true
++        property int fastWatts: 7
++        property int interval: 4000
++        property string currentPath: "/sys/class/power_supply/battery/current_now"
++        property string voltagePath: "/sys/class/power_supply/battery/voltage_now"
++    }
++
++    function chargingSuffix() {
++        if (!chargingConfig.enabled || !batteryStatusIndicator.isCharging) {
++            return ""
++        }
++        if (chargingConfig.showWatts && chargeSpeedTimer.watts > 0) {
++            var w = chargeSpeedTimer.watts
++            return " " + (w >= 100 ? Math.round(w) : w.toFixed(1)) + "W"
++        }
++        return chargeSpeedTimer.fast ? " Fast" : " Charging"
++    }
++
++    Timer {
++        id: chargeSpeedTimer
++
++        property double watts: 0
++        property bool fast: false
++        property var currentHistory: []
++        property bool samplePending: false
++
++        running: chargingConfig.enabled && batteryStatusIndicator.isCharging && (!mcePowerSaveMode.active)
++        repeat: true
++        triggeredOnStart: true
++        interval: chargingConfig.interval > 0 ? chargingConfig.interval : 4000
++
++        onRunningChanged: {
++            if (running) {
++                currentHistory = []
++            }
++        }
++
++        function parseValue(text) {
++            var n = parseInt(text, 10)
++            return isNaN(n) ? NaN : n
++        }
++
++        function commitSample(ampsUa, voltageUv) {
++            samplePending = false
++            if (isNaN(ampsUa) || isNaN(voltageUv) || voltageUv === 0 || ampsUa === 0) {
++                return  // keep last value / fall back to text
++            }
++            // current_now is in microamperes, voltage_now in microvolts
++            var amps = Math.abs(ampsUa) / 1000000
++            currentHistory.push(amps)
++            if (currentHistory.length > 5) {
++                currentHistory.shift()
++            }
++            var sum = 0
++            for (var i = 0; i < currentHistory.length; ++i) {
++                sum += currentHistory[i]
++            }
++            var avgAmps = sum / currentHistory.length
++            watts = avgAmps * (voltageUv / 1000000)
++            fast = watts >= chargingConfig.fastWatts
++        }
++
++        function readVoltage(ampsUa, path) {
++            if (!path) { samplePending = false; return }
++            var vreq = new XMLHttpRequest
++            vreq.onreadystatechange = function() {
++                if (vreq.readyState === XMLHttpRequest.DONE) {
++                    if (vreq.status === 200 || vreq.status === 0) {
++                        commitSample(ampsUa, parseValue(vreq.responseText))
++                    } else {
++                        samplePending = false
++                    }
++                }
++            }
++            vreq.open("GET", "file://" + path, true)
++            vreq.send()
++        }
++
++        function readCurrent() {
++            var creq = new XMLHttpRequest
++            creq.onreadystatechange = function() {
++                if (creq.readyState === XMLHttpRequest.DONE) {
++                    if (creq.status === 200 || creq.status === 0) {
++                        var c = parseValue(creq.responseText)
++                        if (!isNaN(c)) {
++                            readVoltage(c, chargingConfig.voltagePath)
++                            return
++                        }
++                    }
++                    samplePending = false
++                }
++            }
++            creq.open("GET", "file://" + chargingConfig.currentPath, true)
++            creq.send()
++        }
++
++        onTriggered: {
++            if (!samplePending) {
++                samplePending = true
++                readCurrent()
++            }
++        }
++    }
++
+     Item {
+         id: chargeItem
+ 
+@@ -146,7 +255,10 @@
+             family: Theme.fontFamilyHeading
+             pixelSize: Theme.fontSizeSmall
+         }
+-        text: batteryStatus.chargePercentage < 0 ? "" : batteryStatus.chargePercentage + "%"
+-        color: batteryStatusIndicator.palette.primaryColor
++        text: batteryStatus.chargePercentage < 0 ? "" : batteryStatus.chargePercentage + "%" + batteryStatusIndicator.chargingSuffix()
++        color: chargingConfig.enabled && batteryStatusIndicator.isCharging && chargeSpeedTimer.fast
++               ? batteryStatusIndicator.palette.highlightColor
++               : batteryStatusIndicator.palette.primaryColor
++        Behavior on color { ColorAnimation { duration: 800 } }
+     }
+ }
