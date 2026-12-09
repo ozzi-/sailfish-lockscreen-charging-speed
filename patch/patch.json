@@ -2,9 +2,9 @@
   "name": "charging-speed",
   "display_name": "Lockscreen charging speed",
   "author": "ozzi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "homescreen",
-  "description": "Shows the live charging speed (exact Watts) on the battery indicator that appears on the lockscreen and status bar whenever a charger is connected. Falls back to \"Charging\"/\"Fast\" when an exact reading is unavailable. The Wattage is read from the battery power-supply (current, averaged over a few samples, and voltage) once every few seconds and ONLY while a cable is attached, so it idles at near-zero CPU.\n\nTune Fast-charging threshold or turn exact-Watt mode off in this page.",
+  "description": "Shows live charging status on the battery indicator on the lockscreen/status bar while a charger is connected, in one of three modes: Exact Watts (plain number), Status label (Slow / Normal / Fast), or turtle/hare icons. Fast and Slow thresholds are independent (Slow <= Fast — equal removes the middle state — and Fast has a 4 W minimum). Reads battery current (averaged) and voltage from sysfs only while charging, so it idles at near-zero CPU. All settings persist across reboots.",
   "compatible": [
     "5.2.0.22"
   ]

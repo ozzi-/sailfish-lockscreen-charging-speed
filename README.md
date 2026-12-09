@@ -2,19 +2,23 @@
 
 A [Patchmanager](https://github.com/sailfishos-patches/patchmanager) patch that shows the **live charging wattage** on the battery indicator that appears on the **lockscreen** (and the top status bar) whenever a charger is connected — instead of only the battery percentage.
 
-- Charging with a reading available: `42% 12.4W` (exact Watts, computed from the battery's `current_now` × `voltage_now`).
-- Charging without a usable reading / exact mode disabled: `42% Charging` (or `Fast` when above the threshold).
-- Fast charging: the text turns accent-coloured when above the **fast threshold** (default 7 W, configurable).
+- In Exact-Watts mode the number is shown plainly: `42% 12.4W` (computed from the battery's `current_now` × `voltage_now`).
+- Classification: `42% Slow` at/below the **slow threshold**, `42% Fast` at/above the **fast threshold**, otherwise `42% Charging`. The two thresholds are **independent** (defaults fast 10 W, slow 6 W); slow cannot exceed fast — **set them equal to remove the middle/charging state** — and fast has a **4 W minimum**.
+- Three **display modes** (toggle in settings): **Exact Watts** (plain number), **Status label** (`Slow` / `Normal` / `Fast`), or **Icons** (turtle below the fast threshold, hare at/above).
+- Threshold sliders appear only where they're used: both in Status-label mode, just fast in Icons mode, none in Exact-Watts mode.
+- Both thresholds and the display mode are configurable in the settings page; slow cannot exceed fast (equal = no middle state), fast has a 4 W minimum, and all settings persist across reboots.
 
 Built against the Jolla Phone 2026 / Sailfish OS 5.2 power-supply layout (`battery/current_now`, `battery/voltage_now`). The path is configurable if your device differs.
 
 ## Screenshots
 
-| Lockscreen while charging | Patchmanager settings (live preview) | Patch details |
-|---|---|---|
-| <img src="screenshots/lockscreen-charging.png" width="260" alt="Lockscreen showing live wattage while charging"> | <img src="screenshots/settings-preview.png" width="260" alt="Patchmanager settings page with live preview"> | <img src="screenshots/lockscreen-fast-charging.png" width="260" alt="Lockscreen showing wattage above the fast threshold"> |
+| Lockscreen · wattage | Patch details |
+|---|---|
+| <img src="screenshots/lockscreen-charging.png" width="260" alt="Lockscreen showing live wattage while charging"> | <img src="screenshots/lockscreen-fast-charging.png" width="260" alt="Patchmanager patch details page"> |
+| Settings · live preview | Icons · turtle / hare |
+| <img src="screenshots/settings-preview.png" width="260" alt="Patchmanager settings page with live preview"> | <img src="screenshots/icons-mode.png" width="260" alt="Icons mode with turtle/hare"> |
 
-The battery indicator shows e.g. `42% 6.1W` while a charger is connected; it turns accent-coloured when the reading is above the *fast* threshold. On the Patchmanager detail page you get a live preview plus toggles for exact-Watt mode, the fast-charge threshold and the refresh interval.
+The battery indicator shows e.g. `42% 6.1W` while a charger is connected in Exact-Watts mode, or a turtle/hare in icon mode; it turns accent-coloured above the *fast* threshold. On the Patchmanager detail page you get a live preview plus toggles for the display mode, the fast/slow thresholds and the refresh interval.
 
 ## Resource use (low CPU)
 

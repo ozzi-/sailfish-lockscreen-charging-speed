@@ -22,6 +22,7 @@ SilicaItem {
 
     height: Theme.iconSizeExtraSmall
     width: batteryStatusIndicatorText.x + batteryStatusIndicatorText.width
+           + (speedIcon.visible ? speedIcon.width + Theme.paddingSmall : 0)
     visible: deviceInfo.hasFeature(DeviceInfo.FeatureBattery)
 
     BatteryStatus {
@@ -40,22 +41,41 @@ SilicaItem {
         id: chargingConfig
         path: "/apps/patchmanager/charging-speed"
         property bool enabled: true
-        property bool showWatts: true
-        property int fastWatts: 7
+        property int displayMode: 0      // 0 = exact Watts, 1 = turtle/hare icons, 2 = text labels
+        property int slowWatts: 6        // values <= slowWatts are "Slow"
+        property int fastWatts: 10       // values >= fastWatts are "Fast"; the UI keeps slowWatts < fastWatts
         property int interval: 4000
         property string currentPath: "/sys/class/power_supply/battery/current_now"
         property string voltagePath: "/sys/class/power_supply/battery/voltage_now"
+    }
+
+    // Short charging status labels
+    function statusLabel() {
+        if (chargeSpeedTimer.fast) {
+            return "Fast"
+        }
+        if (chargeSpeedTimer.slow) {
+            return "Slow"
+        }
+        return "Normal"
     }
 
     function chargingSuffix() {
         if (!chargingConfig.enabled || !batteryStatusIndicator.isCharging) {
             return ""
         }
-        if (chargingConfig.showWatts && chargeSpeedTimer.watts > 0) {
+        if (chargingConfig.displayMode === 1) {
+            return ""  // turtle/hare icon shown instead of text
+        }
+        if (chargingConfig.displayMode === 2) {
+            return " " + statusLabel()  // slow / normal / fast text
+        }
+        // displayMode === 0: exact Watts, plain number
+        if (chargeSpeedTimer.watts > 0) {
             var w = chargeSpeedTimer.watts
             return " " + (w >= 100 ? Math.round(w) : w.toFixed(1)) + "W"
         }
-        return chargeSpeedTimer.fast ? " Fast" : " Charging"
+        return " " + statusLabel()
     }
 
     Timer {
@@ -63,6 +83,7 @@ SilicaItem {
 
         property double watts: 0
         property bool fast: false
+        property bool slow: false
         property var currentHistory: []
         property bool samplePending: false
 
@@ -100,6 +121,9 @@ SilicaItem {
             var avgAmps = sum / currentHistory.length
             watts = avgAmps * (voltageUv / 1000000)
             fast = watts >= chargingConfig.fastWatts
+            // "slow" is independent; set slow == fast to remove the in-between state.
+            // slow is always strictly below fast so the two never overlap.
+            slow = watts > 0 && watts <= chargingConfig.slowWatts && watts < chargingConfig.fastWatts
         }
 
         function readVoltage(ampsUa, path) {
@@ -256,9 +280,29 @@ SilicaItem {
             pixelSize: Theme.fontSizeSmall
         }
         text: batteryStatus.chargePercentage < 0 ? "" : batteryStatus.chargePercentage + "%" + batteryStatusIndicator.chargingSuffix()
-        color: chargingConfig.enabled && batteryStatusIndicator.isCharging && chargeSpeedTimer.fast
-               ? batteryStatusIndicator.palette.highlightColor
+        color: !chargingConfig.enabled || !batteryStatusIndicator.isCharging
+               ? batteryStatusIndicator.palette.primaryColor
+               : chargeSpeedTimer.fast ? batteryStatusIndicator.palette.highlightColor
+               : chargeSpeedTimer.slow ? Theme.secondaryColor
                : batteryStatusIndicator.palette.primaryColor
         Behavior on color { ColorAnimation { duration: 800 } }
+    }
+
+    Image {
+        id: speedIcon
+
+        visible: chargingConfig.enabled && (chargingConfig.displayMode === 1) && batteryStatusIndicator.isCharging
+        source: chargeSpeedTimer.fast
+                ? "file:///usr/share/patchmanager/patches/charging-speed/hare.png"
+                : "file:///usr/share/patchmanager/patches/charging-speed/turtle.png"
+        anchors {
+            left: batteryStatusIndicatorText.right
+            leftMargin: Theme.paddingSmall
+            verticalCenter: parent.verticalCenter
+        }
+        width: Theme.iconSizeSmall
+        height: Theme.iconSizeSmall
+        sourceSize.width: Theme.iconSizeSmall
+        sourceSize.height: Theme.iconSizeSmall
     }
 }

@@ -13,8 +13,9 @@ Page {
         id: settings
         path: "/apps/patchmanager/charging-speed"
         property bool enabled: true
-        property bool showWatts: true
-        property int fastWatts: 7
+        property int displayMode: 0
+        property int slowWatts: 6
+        property int fastWatts: 10
         property int interval: 4000
     }
 
@@ -36,6 +37,20 @@ Page {
                 onCheckedChanged: settings.enabled = checked
             }
 
+            ComboBox {
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                anchors.horizontalCenter: parent.horizontalCenter
+                label: "Show as"
+                description: "Exact Watts, status label, or icons."
+                currentIndex: settings.displayMode
+                onValueChanged: settings.displayMode = currentIndex
+                menu: ContextMenu {
+                    MenuItem { text: "Exact Watts" }
+                    MenuItem { text: "Icons" }
+                    MenuItem { text: "Status label" }
+                }
+            }
+
             SectionHeader { text: "Preview" }
 
             SilicaItem {
@@ -44,6 +59,7 @@ Page {
                 BatteryStatusIndicator {
                     id: preview
                     anchors.left: parent.left
+                    anchors.leftMargin: 30
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -58,24 +74,50 @@ Page {
                 text: "Note: this live preview only shows the charging speed (e.g. \"42% 12.4W\") while a charger is actually connected and charging. When unplugged or full it shows just the battery percentage. The same indicator appears on the lockscreen and status bar."
             }
 
-            TextSwitch {
-                text: "Exact Watts"
-                description: "Show the live wattage (e.g. \"12.4W\"). When off, show \"Charging\" / \"Fast\" instead."
-                checked: settings.showWatts
-                onCheckedChanged: settings.showWatts = checked
+            SectionHeader {
+                text: "Fast charge threshold"
+                visible: settings.displayMode !== 0
             }
-
-            SectionHeader { text: "Fast charge threshold" }
 
             Slider {
                 width: parent.width
-                minimumValue: 1
+                visible: settings.displayMode !== 0
+                minimumValue: 4
                 maximumValue: 30
                 stepSize: 1
                 value: settings.fastWatts
                 label: "Watts to count as fast"
-                valueText: settings.fastWatts + " W"
-                onReleased: settings.fastWatts = Math.round(value)
+                valueText: Math.round(value) + " W"
+                onReleased: {
+                    settings.fastWatts = Math.round(value)
+                    // slow must not exceed fast (equal allowed -> removes the middle state)
+                    if (settings.slowWatts > settings.fastWatts) {
+                        settings.slowWatts = settings.fastWatts
+                    }
+                    // explicit: the slow slider's value binding may have been
+                    // dropped by an earlier drag, so force it down to match
+                    if (slowSlider.value > settings.fastWatts) {
+                        slowSlider.value = settings.fastWatts
+                    }
+                }
+            }
+
+            SectionHeader {
+                text: "Slow charge threshold"
+                visible: settings.displayMode === 2
+            }
+
+            Slider {
+                id: slowSlider
+                width: parent.width
+                visible: settings.displayMode === 2
+                minimumValue: 1
+                maximumValue: settings.fastWatts
+                stepSize: 1
+                value: Math.min(settings.slowWatts, settings.fastWatts)
+                label: "Watts to count as slow"
+                valueText: Math.round(value) + " W"
+                onReleased: settings.slowWatts = Math.round(value)
             }
 
             SectionHeader { text: "Refresh interval" }
@@ -87,7 +129,7 @@ Page {
                 stepSize: 500
                 value: settings.interval
                 label: "Read interval"
-                valueText: (settings.interval / 1000) + " s"
+                valueText: (value / 1000) + " s"
                 onReleased: settings.interval = Math.round(value)
             }
 
@@ -97,7 +139,7 @@ Page {
                 wrapMode: Text.WordWrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: "The wattage is read from /sys/class/power_supply/battery/current_now and voltage_now every few seconds and only while charging, so it uses almost no CPU and nothing when unplugged. A long battery icon also signals fast charging."
+                text: "Display modes: Exact Watts (plain number — no thresholds shown here), Status label (Slow / Normal / Fast), or Icons (turtle below fast, hare at/above). Threshold sliders appear only where they matter: in Status-label mode both are shown, in Icons mode only fast, and in Exact-Watts mode neither. Slow cannot exceed fast (set them equal to remove the middle state); fast has a 4 W minimum. The wattage is read from /sys/class/power_supply/battery/current_now and voltage_now every few seconds and only while charging, so it uses almost no CPU and nothing when unplugged. All settings persist across reboots."
             }
         }
     }
