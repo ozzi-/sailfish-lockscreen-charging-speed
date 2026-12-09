@@ -8,6 +8,14 @@ A [Patchmanager](https://github.com/sailfishos-patches/patchmanager) patch that 
 
 Built against the Jolla Phone 2026 / Sailfish OS 5.2 power-supply layout (`battery/current_now`, `battery/voltage_now`). The path is configurable if your device differs.
 
+## Screenshots
+
+| Lockscreen while charging | Lockscreen · fast charge | Patchmanager settings (live preview) |
+|---|---|---|
+| ![Lockscreen showing live wattage while charging](screenshots/lockscreen-charging.png) | ![Lockscreen showing wattage above the fast threshold](screenshots/lockscreen-fast-charging.png) | ![Patchmanager settings page with live preview](screenshots/settings-preview.png) |
+
+The battery indicator shows e.g. `42% 6.1W` while a charger is connected; it turns accent-coloured when the reading is above the *fast* threshold. On the Patchmanager detail page you get a live preview plus toggles for exact-Watt mode, the fast-charge threshold and the refresh interval.
+
 ## Resource use (low CPU)
 
 The wattage is read **only while a cable is attached** (gated on the battery's own "connected" state) and only **once every few seconds** (default 4 s, configurable). Two tiny sysfs files are fetched asynchronously with a sliding average over the last ~5 samples, so the number is stable. When unplugged, or when the indicator isn't shown, the timer is stopped = **near-zero CPU**.
