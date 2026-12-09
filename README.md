@@ -46,7 +46,7 @@ The `patch/` directory *is* the Patchmanager patch.
 3. Open **Settings → Patchmanager**, you should see *Lockscreen charging speed*. Tap it → **Apply**.
 4. Opening the patch shows a settings page (live preview, exact-Watt toggle, fast threshold, refresh interval) and **restarts Lipstick** (your apps close, the screen re-appears).
 
-> Tip: the patch is `compatible` with 5.2.0.18 / 5.2.0.22. If Patchmanager blocks applying on a newer/older build and the base file hasn't changed, enable *"Allow incompatible patches"* in Patchmanager settings.
+> Tip: the patch is `compatible` with **5.2.0.22** (the build it was verified on). If you're on a different SFOS build and the underlying `BatteryStatusIndicator.qml` hasn't changed, enable *"Allow incompatible patches"* in Patchmanager settings (or add your version to the `compatible` list in `patch.json`).
 
 ## Uninstall
 
