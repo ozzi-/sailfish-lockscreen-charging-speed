@@ -18,6 +18,17 @@ Page {
         property int fastWatts: 10
         property int interval: 4000
         property string iconPath: "/usr/share/patchmanager/patches/sailfish-lockscreen-charging-speed/"
+        property string debugLog: ""
+    }
+
+    // Force the debug log text to re-evaluate every second so it picks up new
+    // entries written by the running battery component.
+    property bool _refresh: false
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: page._refresh = !page._refresh
     }
 
     // Point the runtime BatteryStatusIndicator at the real patch folder, whatever
@@ -154,6 +165,42 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: "Display modes: Exact Watts (plain number — no thresholds shown here), Status label (Slow / Normal / Fast), or Icons (turtle below fast, hare at/above). Threshold sliders appear only where they matter: in Status-label mode both are shown, in Icons mode only fast, and in Exact-Watts mode neither. Slow cannot exceed fast (set them equal to remove the middle state); fast has a 4 W minimum. The wattage is read from /sys/class/power_supply/battery/current_now and voltage_now every few seconds and only while charging, so it uses almost no CPU and nothing when unplugged. All settings persist across reboots."
+            }
+
+            // ---- DEBUG only: on-screen log written by the running battery component ---
+            SectionHeader { text: "Debug log" }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: "This log is written live by the running battery component while charging. If it stays EMPTY, the patch was not applied inside lipstick (the settings page itself always loads regardless). Refresh by reopening, or tap Clear to empty."
+            }
+
+            TextArea {
+                id: debugLogArea
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                anchors.horizontalCenter: parent.horizontalCenter
+                readOnly: true
+                font.family: "monospace"
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: settings.debugLog + (page._refresh ? "" : "")
+            }
+
+            Row {
+                width: parent.width
+                spacing: Theme.paddingMedium
+                x: Theme.horizontalPageMargin
+                Button {
+                    text: "Clear log"
+                    onClicked: settings.debugLog = ""
+                }
+                Button {
+                    text: "Refresh"
+                    onClicked: page._refresh = !page._refresh
+                }
             }
         }
     }
