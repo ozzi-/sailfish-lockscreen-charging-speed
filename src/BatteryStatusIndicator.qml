@@ -50,6 +50,24 @@ SilicaItem {
         property string voltagePath: "/sys/class/power_supply/battery/voltage_now"
     }
 
+    // ---- debug logging (bionic/debug-icons) ----
+    Component.onCompleted: console.log("[charging-speed] component loaded | batteryFeature=", deviceInfo.hasFeature(DeviceInfo.FeatureBattery), "| visible=", batteryStatusIndicator.visible, "| w/h=", batteryStatusIndicator.width, batteryStatusIndicator.height, "| displayMode=", chargingConfig.displayMode, "| iconPath=", chargingConfig.iconPath)
+    onVisibleChanged: console.log("[charging-speed] component visible=", batteryStatusIndicator.visible)
+
+    Connections {
+        target: batteryStatus
+        onChargerStatusChanged: console.log("[charging-speed] chargerStatus=", batteryStatus.chargerStatus, "| isCharging=", batteryStatusIndicator.isCharging)
+    }
+
+    Connections {
+        target: chargingConfig
+        onDisplayModeChanged: console.log("[charging-speed] displayMode=", chargingConfig.displayMode)
+        onIconPathChanged: console.log("[charging-speed] iconPath=", chargingConfig.iconPath)
+        onSlowWattsChanged: console.log("[charging-speed] slowWatts=", chargingConfig.slowWatts)
+        onFastWattsChanged: console.log("[charging-speed] fastWatts=", chargingConfig.fastWatts)
+        onEnabledChanged: console.log("[charging-speed] enabled=", chargingConfig.enabled)
+    }
+
     // Short charging status labels
     function statusLabel() {
         if (chargeSpeedTimer.fast) {
@@ -125,6 +143,7 @@ SilicaItem {
             // "slow" is independent; set slow == fast to remove the in-between state.
             // slow is always strictly below fast so the two never overlap.
             slow = watts > 0 && watts <= chargingConfig.slowWatts && watts < chargingConfig.fastWatts
+            console.log("[charging-speed] sample | watts=", watts.toFixed(2), "| fast=", fast, "| slow=", slow, "| slowWatts=", chargingConfig.slowWatts, "| fastWatts=", chargingConfig.fastWatts, "| displayMode=", chargingConfig.displayMode, "| isCharging=", batteryStatusIndicator.isCharging, "| iconPath=", chargingConfig.iconPath, "| speedVisible=", speedIcon.visible, "| speedStatus=", speedIcon.status)
         }
 
         function readVoltage(ampsUa, path) {
@@ -303,5 +322,8 @@ SilicaItem {
         height: Theme.iconSizeSmall
         sourceSize.width: Theme.iconSizeSmall
         sourceSize.height: Theme.iconSizeSmall
+        Component.onCompleted: console.log("[charging-speed] speedIcon created | source=", speedIcon.source)
+        onStatusChanged: console.log("[charging-speed] speedIcon status=", speedIcon.status, "| source=", speedIcon.source, "| visible=", speedIcon.visible, "| pos=", speedIcon.x, speedIcon.y, "| size=", speedIcon.width, speedIcon.height)
+        onVisibleChanged: console.log("[charging-speed] speedIcon visible=", speedIcon.visible, "| displayMode=", chargingConfig.displayMode, "| isCharging=", batteryStatusIndicator.isCharging, "| enabled=", chargingConfig.enabled, "| iconPath=", chargingConfig.iconPath)
     }
 }
