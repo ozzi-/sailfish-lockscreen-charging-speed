@@ -34,7 +34,7 @@
 +    }
 +
 +    // ---- debug logging (bionic/debug-icons) ----
-+    Component.onCompleted: console.log("[charging-speed] component loaded | batteryFeature=", deviceInfo.hasFeature(DeviceInfo.FeatureBattery), "| visible=", batteryStatusIndicator.visible, "| w/h=", batteryStatusIndicator.width, batteryStatusIndicator.height, "| displayMode=", chargingConfig.displayMode, "| iconPath=", chargingConfig.iconPath)
++    Component.onCompleted: console.log("[charging-speed] component loaded | batteryFeature=", deviceInfo.hasFeature(DeviceInfo.FeatureBattery), "| visible=", batteryStatusIndicator.visible, "| w/h=", batteryStatusIndicator.width, batteryStatusIndicator.height, "| chargerStatus=", batteryStatus.chargerStatus, "| chargePct=", batteryStatus.chargePercentage, "| isCharging=", batteryStatusIndicator.isCharging, "| enabled=", chargingConfig.enabled, "| displayMode=", chargingConfig.displayMode, "| iconPath=", chargingConfig.iconPath, "| curPath=", chargingConfig.currentPath, "| voltPath=", chargingConfig.voltagePath)
 +    onVisibleChanged: console.log("[charging-speed] component visible=", batteryStatusIndicator.visible)
 +
 +    Connections {
