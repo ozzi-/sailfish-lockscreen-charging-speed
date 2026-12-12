@@ -37,6 +37,22 @@ normal one first).
 
 ## Capture the log
 
+### Easiest: on-screen in the Patchmanager settings (no SSH/journal needed)
+
+This debug build also accumulates every log line into the shared config and
+shows it live on the **Patchmanager settings page** for the patch, under a
+"Debug log" section (auto-refreshes every second, with a Clear button). Open
+**Settings → Patchmanager → Lockscreen charging speed** and scroll to the bottom.
+
+- **Log has entries** → the patch IS running inside lipstick; read the sample
+  lines to see `iconPath`, `Image.status`, watts, thresholds, and speed-icon
+  visibility/position.
+- **Log stays EMPTY** → the component never executed, i.e. the patch was **not
+  applied** to lipstick (the settings page always loads regardless). That's an
+  apply/overlay failure, not an icon or sensor problem.
+
+### Alternative: systemd journal (needs root)
+
 On the phone (SSH in as `defaultuser`, then `devel-su`):
 ```sh
 # live:
